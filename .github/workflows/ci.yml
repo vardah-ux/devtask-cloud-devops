@@ -1,0 +1,42 @@
+name: DevTask CI Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate source code
+        run: python -m compileall app.py database.py tests
+
+      - name: Run automated tests
+        run: python -m pytest -v
+
+      - name: Build Docker image
+        run: docker build -t devtask:ci .
+
+      - name: Verify container
+        run: |
+          docker run -d --name devtask-ci -p 5000:5000 devtask:ci
+          curl --fail --retry 10 --retry-connrefused --retry-delay 2 http://localhost:5000/health
+
+      - name: Verify Azure availability
+        run: |
+          curl --fail --retry 3 https://devtask-cloud-devops-bzfmh6ebb9ehhsg7.malaysiawest-01.azurewebsites.net/health
