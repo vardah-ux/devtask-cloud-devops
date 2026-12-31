@@ -1,0 +1,516 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>DevTask | Task Management System</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar app-navbar">
+        <div class="container app-container">
+
+            <a class="navbar-brand d-flex align-items-center gap-3"
+               href="/">
+
+                <span class="brand-icon">
+                    <i class="bi bi-list-check"></i>
+                </span>
+
+                <span>
+                    <strong class="brand-name">DevTask</strong>
+                    <small class="brand-subtitle">
+                        Task Management System
+                    </small>
+                </span>
+
+            </a>
+
+            <span class="workspace-label">
+                <i class="bi bi-grid"></i>
+                My Workspace
+            </span>
+
+        </div>
+    </nav>
+
+    <main class="container app-container py-4 py-md-5">
+
+        <!-- Welcome section -->
+        <section class="welcome-section mb-4">
+
+            <div>
+                <p class="eyebrow">YOUR PRODUCTIVITY SPACE</p>
+                <h1>Welcome to DevTask</h1>
+
+                <p class="text-secondary mb-0">
+                    Organize your work and track your progress.
+                </p>
+            </div>
+
+            <button class="btn btn-primary primary-button"
+                    id="newTaskButton">
+
+                <i class="bi bi-plus-lg"></i>
+                New Task
+
+            </button>
+
+        </section>
+
+        <!-- Feedback messages -->
+        <div id="feedback"
+             class="alert d-none"
+             role="status"
+             aria-live="polite">
+        </div>
+
+        <!-- Dashboard statistics -->
+        <section class="row g-3 mb-4"
+                 aria-label="Task statistics">
+
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon total-icon">
+                        <i class="bi bi-layers"></i>
+                    </div>
+
+                    <p>Total Tasks</p>
+                    <h2 id="totalTasks">0</h2>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon pending-icon">
+                        <i class="bi bi-clock"></i>
+                    </div>
+
+                    <p>Pending</p>
+                    <h2 id="pendingTasks">0</h2>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon progress-icon">
+                        <i class="bi bi-arrow-repeat"></i>
+                    </div>
+
+                    <p>In Progress</p>
+                    <h2 id="inProgressTasks">0</h2>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon completed-icon">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+
+                    <p>Completed</p>
+                    <h2 id="completedTasks">0</h2>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Overall progress -->
+        <section class="panel progress-panel mb-4">
+
+            <div class="d-flex justify-content-between
+                        align-items-center mb-3">
+
+                <div>
+                    <h2 class="section-title">
+                        Overall Progress
+                    </h2>
+
+                    <p id="progressDescription"
+                       class="text-secondary small mb-0">
+                        0 of 0 tasks completed
+                    </p>
+                </div>
+
+                <strong id="completionPercentage"
+                        class="completion-number">
+                    0%
+                </strong>
+
+            </div>
+
+            <div class="progress"
+                 id="progressTrack"
+                 role="progressbar"
+                 aria-label="Task completion"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 aria-valuenow="0">
+
+                <div id="completionBar"
+                     class="progress-bar"
+                     style="width: 0%">
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Task management -->
+        <section class="panel tasks-panel">
+
+            <div class="d-flex justify-content-between
+                        align-items-center mb-4">
+
+                <div>
+                    <h2 class="section-title">My Tasks</h2>
+                    <p class="text-secondary small mb-0">
+                        Manage and organize your tasks.
+                    </p>
+                </div>
+
+                <span id="taskCount" class="task-count">
+                    0 tasks
+                </span>
+
+            </div>
+
+            <!-- Search and filters -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-12 col-md-6">
+                    <label for="searchInput"
+                           class="visually-hidden">
+                        Search tasks
+                    </label>
+
+                    <div class="input-group search-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+
+                        <input type="search"
+                               class="form-control"
+                               id="searchInput"
+                               placeholder="Search tasks...">
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <label for="statusFilter"
+                           class="visually-hidden">
+                        Filter by status
+                    </label>
+
+                    <select id="statusFilter"
+                            class="form-select">
+
+                        <option value="">All Statuses</option>
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">
+                            In Progress
+                        </option>
+                        <option value="Completed">
+                            Completed
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <label for="priorityFilter"
+                           class="visually-hidden">
+                        Filter by priority
+                    </label>
+
+                    <select id="priorityFilter"
+                            class="form-select">
+
+                        <option value="">All Priorities</option>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- Tasks inserted dynamically -->
+            <div id="taskList" aria-live="polite">
+                <div class="empty-state">
+                    <div class="spinner-border text-primary"
+                         role="status">
+                        <span class="visually-hidden">
+                            Loading
+                        </span>
+                    </div>
+                    <p class="mt-3">Loading tasks...</p>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p class="mb-1">
+            <strong>DevTask</strong>
+            &middot; Cloud Computing &amp; DevOps Project
+        </p>
+
+        <small>Built with Flask, SQLite and Bootstrap</small>
+    </footer>
+
+    <!-- Create / Edit Task Modal -->
+    <div class="modal fade"
+         id="taskModal"
+         tabindex="-1"
+         aria-labelledby="taskModalTitle"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <form id="taskForm">
+
+                    <div class="modal-header">
+
+                        <h2 class="modal-title fs-5"
+                            id="taskModalTitle">
+                            Create New Task
+                        </h2>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close">
+                        </button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div id="formError"
+                             class="alert alert-danger d-none"
+                             role="alert">
+                        </div>
+
+                        <input type="hidden" id="taskId">
+
+                        <div class="mb-3">
+
+                            <label for="taskTitle"
+                                   class="form-label">
+                                Task Title *
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   id="taskTitle"
+                                   maxlength="200"
+                                   placeholder="Enter task title"
+                                   required>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label for="taskDescription"
+                                   class="form-label">
+                                Description
+                            </label>
+
+                            <textarea class="form-control"
+                                      id="taskDescription"
+                                      rows="3"
+                                      placeholder="Add task details"></textarea>
+
+                        </div>
+
+                        <div class="row g-3 mb-3">
+
+                            <div class="col-6">
+
+                                <label for="taskPriority"
+                                       class="form-label">
+                                    Priority
+                                </label>
+
+                                <select id="taskPriority"
+                                        class="form-select">
+
+                                    <option value="Low">Low</option>
+
+                                    <option value="Medium" selected>
+                                        Medium
+                                    </option>
+
+                                    <option value="High">High</option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="col-6">
+
+                                <label for="taskStatus"
+                                       class="form-label">
+                                    Status
+                                </label>
+
+                                <select id="taskStatus"
+                                        class="form-select">
+
+                                    <option value="Pending">
+                                        Pending
+                                    </option>
+
+                                    <option value="In Progress">
+                                        In Progress
+                                    </option>
+
+                                    <option value="Completed">
+                                        Completed
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <div class="mb-2">
+
+                            <label for="taskDeadline"
+                                   class="form-label">
+                                Deadline
+                            </label>
+
+                            <input type="date"
+                                   id="taskDeadline"
+                                   class="form-control">
+
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-light"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                id="saveTaskButton"
+                                class="btn btn-primary">
+                            Save Task
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade"
+         id="deleteModal"
+         tabindex="-1"
+         aria-labelledby="deleteModalTitle"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h2 class="modal-title fs-5"
+                        id="deleteModalTitle">
+                        Delete Task
+                    </h2>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <p>
+                        Are you sure you want to delete
+                        <strong id="deleteTaskName"></strong>?
+                    </p>
+
+                    <p class="text-secondary small mb-0">
+                        This action cannot be undone.
+                    </p>
+
+                    <div id="deleteError"
+                         class="alert alert-danger d-none mt-3"
+                         role="alert">
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-light"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="button"
+                            id="confirmDeleteButton"
+                            class="btn btn-danger">
+                        Delete Task
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    <script
+        src="{{ url_for('static', filename='js/app.js') }}">
+    </script>
+
+</body>
+</html>
