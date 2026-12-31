@@ -196,3 +196,10 @@ Both CI/CD pipelines will be configured to independently test, build and deploy 
 ## Academic Purpose
 
 This project is developed for educational purposes to demonstrate practical cloud computing, containerization, version control and DevOps concepts.
+
+## Application Verification
+
+- 25 automated tests passed successfully.
+- Independent installation verified through Git cloning.
+- SQLite database initialization verified.
+- Application health endpoint verified.
